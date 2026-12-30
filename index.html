@@ -4,6 +4,8 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#10151d" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
   <title>خوفو زاناتي — لعبة كروت الرعب والضحك</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,7 +18,7 @@
   <header class="topbar wrap">
     <a class="brand" href="#home" aria-label="خوفو زاناتي - الرئيسية"><span class="brand-mark">خ</span><span><b>خوفو زاناتي</b><small>اللعبة اللي مش هتسيبك تعدّي</small></span></a>
     <nav><a class="active" href="#home">الرئيسية</a><a href="#cards">مجموعة الكروت</a><a href="#how">طريقة اللعب</a></nav>
-    <div class="top-actions"><span class="online"><i></i> <b id="onlineCount">٢٤٨</b> لاعب متصل</span><button class="profile" id="profileBtn">ضيف <span>⌄</span></button></div>
+    <div class="top-actions"><span class="online"><i></i> غرف لعب مباشرة</span><button class="profile" id="profileBtn">ضيف <span>⌄</span></button></div>
   </header>
 
   <main id="home">
@@ -59,18 +61,28 @@
     <footer class="wrap footer"><a class="brand" href="#home"><span class="brand-mark">خ</span><span><b>خوفو زاناتي</b><small>خلي عينك على الكومة</small></span></a><span>اللعبة أحلى باللمة ✦</span><span>© ٢٠٢٦ خوفو زاناتي</span></footer>
   </main>
   <main id="table" class="table-page wrap" hidden>
-    <div class="table-top"><button class="text-link" id="backHome">← الرئيسية</button><span class="room-pill">لعب محلي على نفس الجهاز</span><button class="profile" id="tableRules">القواعد</button></div>
-    <section class="table-intro"><span class="tiny-label">جولة خوفو زاناتي</span><h1 id="tableTitle">مين هيطلع آخر واحد؟</h1><p id="tableStatus">ابدأوا الجولة ومرروا الجهاز بينكم.</p></section>
-    <section class="setup-panel" id="setupPanel"><h2>جهّزوا اللمة</h2><p>اللعب المحلي من ٣ لـ٥ لاعبين. اكتبوا أسماءكم وابدأوا من نفس الجهاز.</p><div class="notice">دي جولة محلية تجريبية: السحب والعدّي والنجاة شغّالين. باقي تأثيرات الكروت واللعب أونلاين لسه مش جاهزين.</div><div id="nameFields"></div><button class="btn primary" id="startLocal">ابدأ الجولة</button></section>
+    <div class="table-top"><button class="text-link" id="backHome">← الرئيسية</button><span class="room-pill" id="connectionBadge">جاري الاتصال…</span><button class="profile" id="tableRules">القواعد</button></div>
+    <section class="table-intro"><span class="tiny-label">جولة خوفو زاناتي</span><h1 id="tableTitle">العبوا من موبايلاتكم</h1><p id="tableStatus">اعمل غرفة وابعت كودها لأصحابك.</p></section>
+    <section class="setup-panel" id="setupPanel">
+      <h2 id="setupTitle">ادخل اللمة</h2><p id="setupDescription">أنشئ غرفة أو ادخل بكود صاحبك. من ٣ لـ٥ لاعبين.</p>
+      <div class="room-actions"><button class="btn primary" id="createRoomBtn">اعمل غرفة</button><button class="btn secondary" id="joinRoomBtn">ادخل بكود</button></div>
+      <div class="room-code-box" id="roomCodeBox" hidden><span>كود الغرفة</span><strong id="roomCode"></strong><button id="copyRoomCode">انسخ وابعته</button></div>
+      <div class="lobby-list" id="lobbyList"></div>
+      <button class="btn primary" id="readyBtn" hidden>أنا جاهز</button>
+      <button class="btn primary" id="startOnline" hidden>ابدأ الجولة</button>
+      <div class="notice" id="roomHint">كل لاعب يدخل من جهازه بكود الغرفة. لو مشغل الموقع كملف أو على صفحات جيت هاب، الاتصال المباشر مش هيشتغل؛ افتح رابط الخادم.</div>
+    </section>
     <section id="gamePanel" hidden>
       <div class="players-row" id="playersRow"></div>
       <div class="pile-row"><div class="pile draw-pile"><span>كومة السحب</span><b id="drawCount">٠</b><small>كروت متبقية</small></div><div class="pile burn-pile"><span>الكروت المحروقة</span><b id="burnCount">٠</b><small>خارج الجولة</small></div></div>
-      <div class="turn-panel"><div class="turn-label" id="turnLabel">الدور</div><h2 id="turnName">—</h2><p id="turnHint">—</p><div class="turn-actions"><button class="btn primary" id="drawBtn">اسحب كارت</button><button class="btn secondary" id="passBtn">عدّي الدور</button></div></div>
+      <div class="turn-panel"><div class="turn-label" id="turnLabel">الدور</div><h2 id="turnName">—</h2><p id="turnHint">العب كروت أو فوت اللعب، وبعدها اسحب كارت.</p><div class="turn-actions"><button class="btn primary" id="drawBtn">اسحب كارت</button></div></div>
       <div class="hand-wrap"><div class="hand-heading"><h2>كروتك</h2><span id="handCount"></span></div><div class="hand-grid" id="handGrid"></div></div>
       <div class="log-wrap"><h3>اللي حصل</h3><div id="eventLog"></div></div>
+      <div class="chat-box"><form id="chatForm"><input id="chatInput" maxlength="240" placeholder="اكتب رسالة للّاعيبة…"><button>ابعت</button></form></div>
     </section>
   </main>
   <div class="modal-backdrop" id="modal" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button class="close" id="closeModal" aria-label="إغلاق">×</button><div class="modal-emoji" id="modalEmoji">🎴</div><span class="tiny-label" id="modalKicker">مستعد؟</span><h2 id="modalTitle">ابدأ اللعب</h2><p id="modalText">اختار طريقة اللعب اللي تناسبك.</p><div id="modalBody"></div></section></div>
   <script src="app.js"></script>
+  <script>if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));</script>
 </body>
 </html>
