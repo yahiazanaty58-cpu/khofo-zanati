@@ -32,7 +32,7 @@ const alive = room => room.players.filter(p=>p.alive);
 const playerBy = (room,id) => room.players.find(p=>p.id===id);
 const shuffle = a => { for(let i=a.length-1;i>0;i--){const j=crypto.randomInt(i+1);[a[i],a[j]]=[a[j],a[i]];} return a; };
 const card = name => ({id:crypto.randomUUID(),name,power:power[name] ?? null});
-function send(ws,obj){ if(!ws||ws.destroyed)return;const data=Buffer.from(JSON.stringify(obj));let head;if(data.length<126){head=Buffer.from([0x81,data.length]);}else if(data.length<65536){head=Buffer.alloc(4);head[0]=0x81;head[1]=126;head.writeUInt16BE(data.length,2);}else{head=Buffer.alloc(10);head[0]=0x81;head[1]=127;head.writeBigUInt64BE(BigInt(data.length),2);}ws.write(Buffer.concat([head,data])); }
+function send(ws,obj){ if(!ws||ws.destroyed||!ws.writable)return;const data=Buffer.from(JSON.stringify(obj));let head;if(data.length<126){head=Buffer.from([0x81,data.length]);}else if(data.length<65536){head=Buffer.alloc(4);head[0]=0x81;head[1]=126;head.writeUInt16BE(data.length,2);}else{head=Buffer.alloc(10);head[0]=0x81;head[1]=127;head.writeBigUInt64BE(BigInt(data.length),2);}ws.write(Buffer.concat([head,data])); }
 function publicState(room,viewer){
  const you=playerBy(room,viewer);
  return {type:'state',room:{code:room.code,status:room.status,host:room.host,turn:room.turn,turnStep:room.turnStep,extraTurns:room.extraTurns||0,drawCount:room.deck.length,burnCount:room.burned.length,players:room.players.map(p=>({id:p.id,name:p.name,ready:p.ready,alive:p.alive,handCount:p.hand.length,connected:!!p.ws})),events:room.events.slice(-18),pending:room.pending?{by:room.pending.by,target:room.pending.target,cardName:room.pending.cardName}:null,winner:room.winner||null},you:you?{id:you.id,hand:you.hand,ready:you.ready}:null};
@@ -67,7 +67,7 @@ function resolveCard(room,p,c,data={}){
  if(c.name==='اتقل سيكة'){event(room,`${p.name} لعب «اتقل سيكة».`);nextTurn(room);return 'ended';}
  if(c.name==='طريق السلامة'){room.extraTurns=0;room.extraTurnPlayer=room.players[nextAlive(room,room.turn)].id;event(room,`${p.name} لعب «طريق السلامة»؛ اللاعب التالي له دورين.`);nextTurn(room);return 'ended';}
  if(c.name==='سحرالك'){
-   const requested=data.cardName;if(!definitions.some(d=>d[0]===requested)||requested==='هتحط هنا'||requested==='خدلك لفة')throw Error('اختار نوع كارت صحيح.');
+   const requested=data.cardName;if(!definitions.some(d=>d[0]===requested))throw Error('اختار نوع كارت صحيح.');
    const idx=target.hand.findIndex(x=>x.name===requested);if(idx>=0){p.hand.push(target.hand.splice(idx,1)[0]);event(room,`${p.name} أخذ كارتًا طلبه من ${target.name}.`);}else{event(room,`${target.name} ماكانش معاه الكارت المطلوب؛ ${p.name} يسحب.`);drawTo(room,p);}return 'continue';
  }
  if(c.name==='مومياء سوابق'){if(!target.hand.length)throw Error('إيد اللاعب فاضية.');const i=crypto.randomInt(target.hand.length);p.hand.push(target.hand.splice(i,1)[0]);event(room,`${p.name} أخذ كارتًا عشوائيًا من ${target.name}.`);return 'continue';}
@@ -96,13 +96,25 @@ function start(room){if(room.status!=='waiting')throw Error('الجولة بدأ
 function dispatch(p,msg){const room=p.room;if(!room)throw Error('ادخل غرفة الأول.');
  if(msg.action==='ready'){if(room.status!=='waiting')throw Error('الجولة بدأت.');p.ready=!!msg.ready;event(room,`${p.name} ${p.ready?'جاهز':'لسه مش جاهز'}.`);broadcast(room);return;}
  if(msg.action==='start'){if(room.host!==p.id)throw Error('المضيف بس يبدأ الجولة.');start(room);broadcast(room);return;}
+ if(msg.action==='leave'){
+   const wasCurrent=room.players[room.turn]?.id===p.id;let nextId=wasCurrent&&room.status==='playing'?room.players[nextAlive(room,room.turn)].id:room.players[room.turn]?.id;
+   if(room.status==='playing'&&p.alive){p.alive=false;room.burned.push(...p.hand);p.hand=[];event(room,`${p.name} خرج من الغرفة والجولة.`);end(room);}
+   else event(room,`${p.name} خرج من الغرفة.`);
+   if(room.pending&&(room.pending.by===p.id||room.pending.target===p.id))room.pending=null;
+   if(room.extraTurnPlayer===p.id)room.extraTurnPlayer=null;
+   room.players=room.players.filter(x=>x.id!==p.id);p.room=null;if(!room.players.length){rooms.delete(room.code);send(p.ws,{type:'left'});return;}
+   if(room.host===p.id)room.host=room.players[0].id;
+   if(room.status==='playing'&&room.players[room.turn]?.id!==nextId){const newIndex=room.players.findIndex(x=>x.id===nextId&&x.alive);if(newIndex>=0)room.turn=newIndex;else room.turn=room.players.findIndex(x=>x.alive);room.turnStep=0;}
+   else {const index=room.players.findIndex(x=>x.id===nextId);if(index>=0)room.turn=index;}
+   broadcast(room);send(p.ws,{type:'left'});return;
+ }
  if(msg.action==='chat'){const text=String(msg.text||'').trim().slice(0,240);if(text)event(room,`${p.name}: ${text}`);broadcast(room);return;}
  if(msg.action==='play'){
    requireTurn(room,p);const i=p.hand.findIndex(x=>x.id===msg.cardId);if(i<0)throw Error('الكارت مش في إيدك.');const c=p.hand[i];if(c.name==='خدلك لفة'||c.name==='هتحط هنا')throw Error('الكارت ده مش بيتلعب من الإيد.');
    const needsTarget=['سحرالك','مومياء سوابق','يا أنا يا أنت','الدنيا أخد وعطا','فيها لخفيها','البس أنت'].includes(c.name);const target=playerBy(room,msg.target);
    if(needsTarget&&(!target||!target.alive||target.id===p.id))throw Error('اختار لاعبًا آخر موجودًا.');
-   if(c.name==='سحرالك'&&(!msg.cardName||!definitions.some(d=>d[0]===msg.cardName)||['هتحط هنا','خدلك لفة'].includes(msg.cardName)))throw Error('اختار نوع كارت صحيح.');
-   let played=[c];if(pairNames.has(c.name)){played=p.hand.filter(x=>x.name===c.name);if(played.length<2)throw Error('لازم تلعب كارتين من نفس النوع.');p.hand.splice(p.hand.findIndex(x=>x.id===played[0].id),1);p.hand.splice(p.hand.findIndex(x=>x.id===played[1].id),1);}
+   if(c.name==='سحرالك'&&(!msg.cardName||!definitions.some(d=>d[0]===msg.cardName)))throw Error('اختار نوع كارت صحيح.');
+   let played=[c];if(pairNames.has(c.name)){played=p.hand.filter(x=>x.name===c.name).slice(0,2);if(played.length<2)throw Error('لازم تلعب كارتين من نفس النوع.');p.hand.splice(p.hand.findIndex(x=>x.id===played[0].id),1);p.hand.splice(p.hand.findIndex(x=>x.id===played[1].id),1);}
    else p.hand.splice(i,1);room.burned.push(...played);
    if(needsTarget&&target.ws){room.pending={by:p.id,target:target.id,cardName:c.name,card:c,data:msg};event(room,`${p.name} لعب «${c.name}» على ${target.name}. ردّوا قبل تنفيذ التأثير.`);broadcast(room);return;}
    const result=resolveCard(room,p,c,msg);event(room,`${p.name} لعب «${c.name}».`);if(result==='reorder'){broadcast(room);send(p.ws,{type:'peek',cards:p.peek,reorder:true});return;}if(result==='choice'){broadcast(room);return;}if(result!=='ended')room.turnStep=1;broadcast(room);if(p.peek)send(p.ws,{type:'peek',cards:p.peek,reorder:false});if(room.pendingDanger){const victim=playerBy(room,room.pendingDanger.player);if(victim?.ws)send(victim.ws,{type:'survival',cardId:room.pendingDanger.card.id});}return;

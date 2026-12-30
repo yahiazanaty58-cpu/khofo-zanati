@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css" />
-  <link rel="stylesheet" href="game.css?v=3" />
+  <link rel="stylesheet" href="game.css?v=online1" />
 </head>
 <body>
   <div class="grain"></div>
@@ -70,6 +70,7 @@
       <div class="lobby-list" id="lobbyList"></div>
       <button class="btn primary" id="readyBtn" hidden>أنا جاهز</button>
       <button class="btn primary" id="startOnline" hidden>ابدأ الجولة</button>
+      <button class="btn secondary" id="leaveRoomBtn" hidden>اخرج من الغرفة</button>
       <div class="notice" id="roomHint">كل لاعب يدخل من جهازه بكود الغرفة. لو مشغل الموقع كملف أو على صفحات جيت هاب، الاتصال المباشر مش هيشتغل؛ افتح رابط الخادم.</div>
     </section>
     <section id="gamePanel" hidden>
@@ -82,7 +83,7 @@
     </section>
   </main>
   <div class="modal-backdrop" id="modal" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button class="close" id="closeModal" aria-label="إغلاق">×</button><div class="modal-emoji" id="modalEmoji">🎴</div><span class="tiny-label" id="modalKicker">مستعد؟</span><h2 id="modalTitle">ابدأ اللعب</h2><p id="modalText">اختار طريقة اللعب اللي تناسبك.</p><div id="modalBody"></div></section></div>
-  <script src="app.js"></script>
+  <script src="app.js?v=online1"></script>
   <script>if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));</script>
 </body>
 </html>
