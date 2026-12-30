@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#10151d" />
+  <title>خوفو زاناتي — لعبة كروت الرعب والضحك</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="game.css" />
+</head>
+<body>
+  <div class="grain"></div>
+  <header class="topbar wrap">
+    <a class="brand" href="#home" aria-label="خوفو زاناتي - الرئيسية"><span class="brand-mark">خ</span><span><b>خوفو زاناتي</b><small>اللعبة اللي مش هتسيبك تعدّي</small></span></a>
+    <nav><a class="active" href="#home">الرئيسية</a><a href="#cards">مجموعة الكروت</a><a href="#how">طريقة اللعب</a></nav>
+    <div class="top-actions"><span class="online"><i></i> <b id="onlineCount">٢٤٨</b> لاعب متصل</span><button class="profile" id="profileBtn">ضيف <span>⌄</span></button></div>
+  </header>
+
+  <main id="home">
+    <section class="hero wrap">
+      <div class="hero-copy">
+        <div class="eyebrow"><span>لعبة كروت مصرية</span><span class="eyebrow-dot">✦</span><span>٣–٥ لاعبين</span></div>
+        <h1>آخر واحد<br><em>واقف…</em> هو الكسبان!</h1>
+        <p>العبها مع صحابك، اقلب الترابيزة، وخلي بالك من الكروت اللي في إيدك. النجاة مش مضمونة… والضحك أكيد.</p>
+        <div class="hero-buttons"><button class="btn primary" id="playBtn"><span>العب الآن</span><span class="btn-arrow">←</span></button><button class="btn secondary" id="friendsBtn"><span class="people-icon">♧</span> العب مع أصحابك</button></div>
+        <div class="hero-foot"><div class="avatar-stack"><b>م</b><b>س</b><b>ع</b><b>+</b></div><span>صحابك مستنيينك<br><strong>ادخل على جو اللعبة</strong></span></div>
+      </div>
+      <div class="hero-art">
+        <div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="spark s1">✦</div><div class="spark s2">✧</div><div class="spark s3">✦</div>
+        <div class="floating-card card-back"><span>؟</span><small>دورك جاي</small></div>
+        <div class="floating-card mini-card purple-card"><span class="mini-tag">اقلب الترابيزة</span><b>🧙🏻‍♀️</b><small>بص على أول ٥ كروت</small></div>
+        <div class="floating-card mini-card yellow-card"><span class="mini-tag">طريق السلامة</span><b>🧟</b><small>انهي دورك من غير سحب</small></div>
+        <div class="hero-card"><div class="hc-top"><span>خدلك لفة</span><i>٦</i></div><div class="mummy">🧟‍♂️</div><div class="hc-ribbon">خد كارت من إيد لاعب تاني<br>من غير ما تشوفه</div><span class="hc-stamp">خ</span></div>
+        <div class="hero-caption"><span class="caption-line"></span> حظك حلو؟ ولا هنقولك… <b>خدلك لفة!</b></div>
+      </div>
+      <div class="hero-side-note"><span>١٤</span> نوع كارت<br><span>٥٨</span> كارت في المجموعة</div>
+    </section>
+
+    <section class="quick-strip wrap">
+      <div class="quick-intro"><span class="tiny-label">ابدأ مغامرتك</span><h2>جاهز تلعب؟</h2><p>اختار طريقتك وخلّي الكروت تتكلم.</p></div>
+      <button class="quick-card" id="quickOnline"><span class="quick-icon blue">↗</span><span><b>العب أونلاين</b><small>ادخل مباراة مع لاعبين</small></span><i>←</i></button>
+      <button class="quick-card" id="quickRoom"><span class="quick-icon gold">♧</span><span><b>اعمل روم لأصحابك</b><small>لمّ الشلة وابدأوا اللعب</small></span><i>←</i></button>
+      <a class="quick-card" href="#cards"><span class="quick-icon violet">▤</span><span><b>شوف الكروت</b><small>اعرف كل كارت بيعمل إيه</small></span><i>←</i></a>
+    </section>
+
+    <section id="cards" class="cards-section wrap">
+      <div class="section-heading"><div><span class="tiny-label">الكروت عاملة إيه؟</span><h2>كل كارت وراه حكاية</h2></div><div class="card-controls"><label class="search"><span>⌕</span><input id="search" placeholder="دور على كارت..." /></label><select id="filter"><option value="all">كل الأنواع</option><option value="action">أكشن</option><option value="trick">حركات</option><option value="danger">خطر</option><option value="survival">نجاة</option></select></div></div>
+      <div class="card-grid" id="cardGrid"></div>
+      <button class="more-btn" id="moreBtn">اعرض كل الكروت <span>←</span></button>
+    </section>
+
+    <section id="how" class="how-section wrap">
+      <div class="how-copy"><span class="tiny-label">سهلة… بس مش أوي</span><h2>النجاة محتاجة<br><em>تركيز وشوية حظ</em></h2><p>اسحب كروتك، العب حركاتك الصح، وابعد عن كارت «هتحط هنا». آخر لاعب يفضل في اللعبة هو اللي ياخد الفوز.</p><button class="text-link" id="rulesBtn">اقرأ قواعد اللعبة <span>←</span></button></div>
+      <div class="steps"><div class="step"><b>١</b><div><strong>لمّوا ٣ لـ ٥ لاعبين</strong><small>افتح روم أو ادخل مع أصحابك بكود</small></div><i>♧</i></div><div class="step"><b>٢</b><div><strong>خلي عينك على إيدك</strong><small>لكل كارت حركة… ولكل حركة حساب</small></div><i>▤</i></div><div class="step"><b>٣</b><div><strong>ما تخليش الكومة تضحك عليك</strong><small>خدلك لفة لو طلعلك كارت الخطر</small></div><i>✦</i></div></div>
+    </section>
+    <footer class="wrap footer"><a class="brand" href="#home"><span class="brand-mark">خ</span><span><b>خوفو زاناتي</b><small>خلي عينك على الكومة</small></span></a><span>اللعبة أحلى باللمة ✦</span><span>© ٢٠٢٦ خوفو زاناتي</span></footer>
+  </main>
+  <main id="table" class="table-page wrap" hidden>
+    <div class="table-top"><button class="text-link" id="backHome">← الرئيسية</button><span class="room-pill">لعب محلي على نفس الجهاز</span><button class="profile" id="tableRules">القواعد</button></div>
+    <section class="table-intro"><span class="tiny-label">جولة خوفو زاناتي</span><h1 id="tableTitle">مين هيطلع آخر واحد؟</h1><p id="tableStatus">ابدأوا الجولة ومرروا الجهاز بينكم.</p></section>
+    <section class="setup-panel" id="setupPanel"><h2>جهّزوا اللمة</h2><p>اللعب المحلي من ٣ لـ٥ لاعبين. اكتبوا أسماءكم وابدأوا من نفس الجهاز.</p><div class="notice">دي جولة محلية تجريبية: السحب والعدّي والنجاة شغّالين. باقي تأثيرات الكروت واللعب أونلاين لسه مش جاهزين.</div><div id="nameFields"></div><button class="btn primary" id="startLocal">ابدأ الجولة</button></section>
+    <section id="gamePanel" hidden>
+      <div class="players-row" id="playersRow"></div>
+      <div class="pile-row"><div class="pile draw-pile"><span>كومة السحب</span><b id="drawCount">٠</b><small>كروت متبقية</small></div><div class="pile burn-pile"><span>الكروت المحروقة</span><b id="burnCount">٠</b><small>خارج الجولة</small></div></div>
+      <div class="turn-panel"><div class="turn-label" id="turnLabel">الدور</div><h2 id="turnName">—</h2><p id="turnHint">—</p><div class="turn-actions"><button class="btn primary" id="drawBtn">اسحب كارت</button><button class="btn secondary" id="passBtn">عدّي الدور</button></div></div>
+      <div class="hand-wrap"><div class="hand-heading"><h2>كروتك</h2><span id="handCount"></span></div><div class="hand-grid" id="handGrid"></div></div>
+      <div class="log-wrap"><h3>اللي حصل</h3><div id="eventLog"></div></div>
+    </section>
+  </main>
+  <div class="modal-backdrop" id="modal" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button class="close" id="closeModal" aria-label="إغلاق">×</button><div class="modal-emoji" id="modalEmoji">🎴</div><span class="tiny-label" id="modalKicker">مستعد؟</span><h2 id="modalTitle">ابدأ اللعب</h2><p id="modalText">اختار طريقة اللعب اللي تناسبك.</p><div id="modalBody"></div></section></div>
+  <script src="app.js"></script>
+</body>
+</html>
